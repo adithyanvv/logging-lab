@@ -47,7 +47,6 @@ class ParenthesesValidator:
 if __name__ == "__main__":
     # TRACE shows opening parentheses. Change this to INFO to hide TRACE messages.
     Logger.set_level(LogLevel.TRACE)
-    Logger.set_format("[%t] [%l] %n: %m")
 
     validator = ParenthesesValidator(Logger("Parentheses"))
     examples = ["()", ")((()))", "(", "(())((()())())"]

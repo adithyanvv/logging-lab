@@ -1,0 +1,17 @@
+# Add people and the displays available in the shop.
+MANAGER Bob
+MANAGER Alice
+DISPLAY Samsung-Odyssey-G5 2560 1440 93
+DISPLAY LG-27GP850 2560 1440 109
+DISPLAY Dell-U2723QE 3840 2160 163
+
+# Assign displays, compare Bob's pair, then process purchases.
+ASSIGN Bob Samsung-Odyssey-G5
+ASSIGN Bob LG-27GP850
+ASSIGN Alice Samsung-Odyssey-G5
+ASSIGN Alice Dell-U2723QE
+COMPARE Bob
+BUY Bob Samsung-Odyssey-G5
+LIST Bob
+LIST Alice
+ASSIGN Bob Missing-Display

@@ -1,8 +1,8 @@
-"""Task 1: a Logger with levels and a configurable message format."""
-from datetime import datetime
+"""Lab 2 Logger: filters events and sends formatted lines to a sink."""
 from enum import IntEnum
-import random
-import re
+
+from console_sink import ConsoleSink
+from formatter import Formatter
 
 
 class LogLevel(IntEnum):
@@ -13,48 +13,35 @@ class LogLevel(IntEnum):
 
 
 class Logger:
-    # These settings are shared by every Logger object.
+    # The minimum level remains shared by every Logger object.
     level = LogLevel.INFO
-    format = "[%t] [%l] %n: %m"
 
-    random_messages = {
-        LogLevel.TRACE: ["Checking a program step", "Reading the next value"],
-        LogLevel.INFO: ["Operation completed", "Everything looks good"],
-        LogLevel.WARN: ["Please check this", "Something unexpected happened"],
-        LogLevel.ERROR: ["The operation failed", "The input is invalid"],
-    }
-
-    def __init__(self, name):
-        # Each Logger object has its own name.
+    def __init__(self, name, formatter=None, sink=None):
+        """Build default parts or use Formatter and sink objects supplied in."""
         self.name = name
+        if formatter is None and sink is None:
+            # Composition: this Logger creates and owns its parts.
+            self.formatter = Formatter()
+            self.sink = ConsoleSink()
+        elif formatter is not None and sink is not None:
+            # Aggregation: these objects were created elsewhere and may be shared.
+            self.formatter = formatter
+            self.sink = sink
+        else:
+            raise ValueError("Provide both formatter and sink, or neither.")
 
     @classmethod
     def set_level(cls, new_level):
+        """Set the shared minimum logging level."""
         cls.level = new_level
 
-    @classmethod
-    def set_format(cls, new_format):
-        cls.format = new_format
-
     def log(self, message_level, message):
-        # Print only messages at or above the configured minimum level.
+        """Filter a message, format it, and send it to the configured sink."""
         if message_level < Logger.level:
             return
 
-        values = {
-            "%t": datetime.now().strftime("%H:%M:%S"),
-            "%m": message,
-            "%n": self.name,
-            "%l": message_level.name,
-        }
-
-        # Extra credit: %r selects a random phrase for this message's level.
-        if "%r" in Logger.format:
-            values["%r"] = random.choice(Logger.random_messages[message_level])
-
-        # Replace placeholders in the format string, leaving other text alone.
-        output = re.sub(r"%[tmlnr]", lambda match: values[match.group(0)], Logger.format)
-        print(output)
+        line = self.formatter.format(self.name, message_level, message)
+        self.sink.write(line)
 
     def trace(self, message):
         self.log(LogLevel.TRACE, message)
@@ -78,6 +65,10 @@ if __name__ == "__main__":
     logger.warn("The program found something unexpected.")
     logger.error("The program found an error.")
 
-    # Change the shared format and show the extra-credit random placeholder.
-    Logger.set_format("%l - %n - %m (%r)")
-    logger.info("The program finished.")
+    # Aggregation: create the formatter and sink outside the Logger, then share them.
+    shared_formatter = Formatter("%l - %n - %m (%r)")
+    shared_sink = ConsoleSink()
+    parser_logger = Logger("Parser", shared_formatter, shared_sink)
+    manager_logger = Logger("Manager", shared_formatter, shared_sink)
+    parser_logger.info("The parser is ready.")
+    manager_logger.info("The manager is ready.")
