@@ -1,0 +1,11 @@
+# Small local sample. The application also accepts generator-produced cars.txt.
+1 GAS PEOPLE true 39
+2 ELECTRIC ROBOTS false 24
+3 GAS ROBOTS true 31
+4 ELECTRIC PEOPLE true 29
+5 GAS PEOPLE false 42
+6 ELECTRIC ROBOTS true 27
+7 GAS ROBOTS false 35
+8 ELECTRIC PEOPLE false 21
+9 GAS PEOPLE true 33
+10 ELECTRIC ROBOTS false 26
